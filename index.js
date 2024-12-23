@@ -3,7 +3,6 @@ const Stripe = require("stripe");
 const { STRIPE_SECRET_KEY, STRIPE_ENDPOINT_SECRET } = require("./config");
 
 const stripe = new Stripe(STRIPE_SECRET_KEY);
-
 const app = express();
 
 // Middleware
@@ -83,9 +82,12 @@ app.post("/payment-webhook", async (req, res) => {
       const paymentIntent = event.data.object;
       console.log("Payment success intent:", paymentIntent);
       // verify payment and update order status in database
+      // send 200 res to acknowledge receipt of event and avoid retries
+      res.status(200).json({ received: true });
       break;
     default:
       console.log(`Unhandled event type ${event.type}`);
+      res.status(200).json({ received: true });
   }
 });
 
